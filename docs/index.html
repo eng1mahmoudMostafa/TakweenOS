@@ -222,6 +222,9 @@ const ALL_MODULES = [
 ];
 
 let currentUser = JSON.parse(localStorage.getItem('takween_user') || 'null');
+// Set the origin of the backend API when the UI is hosted separately from the API.
+// Leave empty ('') when the UI and API are served from the same origin.
+const API_BASE = '';
 let companySettings = { companyName: 'TakweenOS', currency: 'EGP', defaultTaxRate: 14, taxNumber: '', phone: '', address: '', invoiceFooter: '' };
 let cachedProducts = [];
 let invoiceCart = [];
@@ -244,10 +247,11 @@ function applySidebarPermissions() {
 async function api(url, method = 'GET', body = null) {
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
   if (body) opts.body = JSON.stringify(body);
-  const res = await fetch(url, opts);
+  const res = await fetch(API_BASE + url, opts);
   const text = await res.text();
+  const isJson = (res.headers.get('content-type') || '').includes('application/json');
   let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
+  try { data = text ? JSON.parse(text) : null; } catch { data = isJson ? { message: text } : { message: 'لا يمكن الوصول إلى الخدمة الخلفية (API غير متاح على هذا المسجل).' }; }
   if (!res.ok) {
     alert((data && data.message) ? data.message : 'حدث خطأ أثناء تنفيذ العملية');
     return null;
@@ -264,14 +268,15 @@ async function doLogin() {
     if (errEl) errEl.innerText = 'يرجى إدخال username و password';
     return;
   }
-  const res = await fetch('/api/auth/login', {
+  const res = await fetch(API_BASE + '/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: identifier, userName: identifier, username: identifier, password })
   });
   const text = await res.text();
+  const isJsonResp = (res.headers.get('content-type') || '').includes('application/json');
   let data = {};
-  try { data = text ? JSON.parse(text) : {}; } catch { data = { message: text }; }
+  try { data = text ? JSON.parse(text) : {}; } catch { data = isJsonResp ? { message: text } : { message: 'لا يمكن الوصول إلى الخدمة الخلفية (API غير متاح على هذا المسجل). شغّل الـ API محلياً: dotnet run' }; }
   if (!res.ok) {
     if (errEl) errEl.innerText = data.message || data.title || 'فشل تسجيل الدخول';
     return;
