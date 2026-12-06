@@ -94,6 +94,7 @@
     </div>
     <button type="button" class="btn btn-primary w-100" onclick="doLogin()"><i class="bi bi-box-arrow-in-left"></i> تسجيل الدخول</button>
     <div id="loginError" class="text-danger small mt-2 text-center"></div>
+    <div id="demoBadge" class="text-center mt-2 d-none"><span class="badge bg-warning text-dark fw-semibold"><i class="bi bi-hdd me-1"></i>وضع تجريبي — البيانات محفوظة في متصفحك فقط (admin / admin123)</span></div>
   </div>
 </div>
 
@@ -260,6 +261,10 @@ async function api(url, method = 'GET', body = null) {
 }
 
 async function doLogin() {
+  if (window.__TAKWEEN_DEMO__) {
+    var _db = document.getElementById('demoBadge');
+    if (_db) _db.classList.remove('d-none');
+  }
   const errEl = document.getElementById('loginError');
   if (errEl) errEl.innerText = '';
   const identifier = (document.getElementById('loginEmail').value || '').trim();
@@ -1287,6 +1292,8 @@ if (currentUser) initApp();
   <div id="tkPopItems"></div>
 </div>
 <div id="tkToastZone"></div>
+
+<script src="takween_demo.js"></script>
 
 <script id="tkCleanScript">
 (function () {
