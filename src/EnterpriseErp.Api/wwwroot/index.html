@@ -1,0 +1,2172 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TakweenOS | نظام إدارة المؤسسات المتكامل</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Crect width='40' height='40' rx='10' fill='%232563EB'/%3E%3Cpath d='M11 13H29V17.5H22.2V29H17.8V17.5H11V13Z' fill='%23FFFFFF'/%3E%3Ccircle cx='29' cy='27' r='3.5' fill='%2360A5FA'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Crect width='40' height='40' rx='10' fill='%232563EB'/%3E%3Cpath d='M11 13H29V17.5H22.2V29H17.8V17.5H11V13Z' fill='%23FFFFFF'/%3E%3Ccircle cx='29' cy='27' r='3.5' fill='%2360A5FA'/%3E%3C/svg%3E" />
+  <link id="pwaManifest" rel="manifest" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <script>
+    (function () {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#2563EB"/><path d="M11 13H29V17.5H22.2V29H17.8V17.5H11V13Z" fill="#FFFFFF"/><circle cx="29" cy="27" r="3.5" fill="#60A5FA"/></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      const manifest = {
+        name: "TakweenOS",
+        short_name: "TakweenOS",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#f3f4f6",
+        theme_color: "#2563eb",
+        icons: [{ src: iconUrl, sizes: "any", type: "image/svg+xml", purpose: "any" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("pwaManifest").href = URL.createObjectURL(blob);
+    })();
+  </script>
+  <style>
+    body { background: #f4f6f9; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    .sidebar { width: 275px; min-height: 100vh; background: #0f172a; color: #fff; flex-shrink: 0; }
+    .sidebar .nav-link { color: #cbd5e1; border-radius: 8px; margin-bottom: 3px; cursor: pointer; font-size: 14px; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { background: #2563eb; color: #fff; }
+    .card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+
+    /* قائمة جانبية بسهم صغير لكل قسم */
+    details.nav-group { margin-bottom: 4px; }
+    details.nav-group > summary {
+      list-style: none;
+      cursor: pointer;
+      color: #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    details.nav-group > summary::-webkit-details-marker { display: none; }
+    details.nav-group > summary:hover { background: rgba(255,255,255,.08); color: #fff; }
+    details.nav-group[open] > summary { background: rgba(37,99,235,.22); color: #fff; font-weight: 600; }
+    details.nav-group > summary .nav-arrow { font-size: 11px; transition: transform 0.2s ease; }
+    details.nav-group[open] > summary .nav-arrow { transform: rotate(-90deg); }
+    .nav-sub { padding-right: 18px; margin-top: 3px; border-right: 1px solid rgba(255,255,255,.15); margin-right: 12px; }
+    .nav-sub .nav-link { font-size: 13px; padding: 6px 10px; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #takweenPrintArea, #takweenPrintArea * { visibility: visible !important; }
+      #takweenPrintArea {
+        position: fixed; top: 0; left: 0; width: 100%; background: #fff; color: #000; padding: 15px; direction: rtl;
+      }
+    }
+    .thermal-80mm { width: 78mm; margin: 0 auto; font-size: 12px; }
+    .a4-sheet { width: 210mm; margin: 0 auto; font-size: 13px; }
+    .barcode-label {
+      width: 50mm; height: 30mm; border: 1px dashed #999; display: inline-flex;
+      flex-direction: column; align-items: center; justify-content: center; margin: 3mm; padding: 2mm; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول -->
+<div id="loginView" class="d-flex align-items-center justify-content-center min-vh-100">
+  <div class="card p-4" style="width: 390px;">
+    <div class="text-center mb-3">
+      <svg width="48" height="48" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="#2563EB"/>
+        <path d="M11 13H29V17.5H22.2V29H17.8V17.5H11V13Z" fill="#FFFFFF"/>
+        <circle cx="29" cy="27" r="3.5" fill="#60A5FA"/>
+      </svg>
+      <h3 class="fw-bold mt-2 mb-0">TakweenOS</h3>
+      <small class="text-muted">نظام إدارة المؤسسات المتكامل - تكوين</small>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" style="text-align:left;direction:ltr;">username</label>
+      <input id="loginEmail" type="text" class="form-control" style="text-align:left;direction:ltr;" placeholder="username" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" style="text-align:left;direction:ltr;">password</label>
+      <input id="loginPass" type="password" class="form-control" style="text-align:left;direction:ltr;" placeholder="password" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}" />
+    </div>
+    <button type="button" class="btn btn-primary w-100" onclick="doLogin()"><i class="bi bi-box-arrow-in-left"></i> تسجيل الدخول</button>
+    <div id="loginError" class="text-danger small mt-2 text-center"></div>
+  </div>
+</div>
+
+<!-- الواجهة الرئيسية للنظام -->
+<div id="appView" class="d-none">
+  <div class="d-flex">
+    <aside class="sidebar p-3 d-flex flex-column">
+      <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom border-secondary">
+        <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="10" fill="#2563EB"/>
+          <path d="M11 13H29V17.5H22.2V29H17.8V17.5H11V13Z" fill="#FFFFFF"/>
+          <circle cx="29" cy="27" r="3.5" fill="#60A5FA"/>
+        </svg>
+        <div>
+          <div class="fw-bold" id="brandCompanyName">TakweenOS</div>
+          <small class="text-secondary" id="currentUserBadge">Admin</small>
+        </div>
+      </div>
+
+      <nav class="nav flex-column flex-grow-1" id="sidebarNav">
+        <!-- لوحة المؤشرات -->
+        <a class="nav-link active" data-module="dashboard" onclick="navigate('dashboard', this)">
+          <i class="bi bi-speedometer2 me-2"></i> لوحة المؤشرات
+        </a>
+
+        <!-- المبيعات والباركود -->
+        <details class="nav-group" data-module="sales">
+          <summary><span><i class="bi bi-receipt me-2"></i> المبيعات والباركود</span><i class="bi bi-chevron-left nav-arrow"></i></summary>
+          <div class="nav-sub">
+            <a class="nav-link" onclick="navigate('sales_new', this)">+ إضافة فاتورة بيع</a>
+            <a class="nav-link" onclick="navigate('sales_list', this)">سجل فواتير المبيعات</a>
+          </div>
+        </details>
+
+        <!-- المشتريات والتوريد -->
+        <details class="nav-group" data-module="purchases">
+          <summary><span><i class="bi bi-bag-plus me-2"></i> المشتريات والتوريد</span><i class="bi bi-chevron-left nav-arrow"></i></summary>
+          <div class="nav-sub">
+            <a class="nav-link" onclick="navigate('purchases_new', this)">+ إضافة فاتورة شراء</a>
+            <a class="nav-link" onclick="navigate('purchases_list', this)">سجل فواتير المشتريات</a>
+          </div>
+        </details>
+
+        <!-- المخازن والأسعار -->
+        <details class="nav-group" data-module="inventory">
+          <summary><span><i class="bi bi-box-seam me-2"></i> المخازن والأسعار</span><i class="bi bi-chevron-left nav-arrow"></i></summary>
+          <div class="nav-sub">
+            <a class="nav-link" onclick="navigate('inventory_new', this)">+ إضافة صنف جديد</a>
+            <a class="nav-link" onclick="navigate('inventory_list', this)">قائمة الأصناف والأسعار</a>
+          </div>
+        </details>
+
+        <!-- الفروع والتحويلات -->
+        <details class="nav-group" data-module="branches">
+          <summary><span><i class="bi bi-diagram-3 me-2"></i> الفروع والتحويلات</span><i class="bi bi-chevron-left nav-arrow"></i></summary>
+          <div class="nav-sub">
+            <a class="nav-link" onclick="navigate('branches_manage', this)">إدارة الفروع والمخازن</a>
+            <a class="nav-link" onclick="navigate('transfers_new', this)">+ إذن تحويل مخزني</a>
+            <a class="nav-link" onclick="navigate('transfers_list', this)">سجل التحويلات المخزنية</a>
+          </div>
+        </details>
+
+        <!-- الخزينة والسندات -->
+        <details class="nav-group" data-module="treasury">
+          <summary><span><i class="bi bi-safe2 me-2"></i> الخزينة والسندات</span><i class="bi bi-chevron-left nav-arrow"></i></summary>
+          <div class="nav-sub">
+            <a class="nav-link" onclick="navigate('treasury_new', this)">+ تسجيل سند قبض / صرف</a>
+            <a class="nav-link" onclick="navigate('treasury_list', this)">أرصدة الخزائن وسجل السندات</a>
+          </div>
+        </details>
+
+        <!-- العملاء والموردون -->
+        <details class="nav-group" data-module="parties">
+          <summary><span><i class="bi bi-people me-2"></i> العملاء والموردون</span><i class="bi bi-chevron-left nav-arrow"></i></summary>
+          <div class="nav-sub">
+            <a class="nav-link" onclick="navigate('parties_new', this)">+ إضافة عميل أو مورد</a>
+            <a class="nav-link" onclick="navigate('parties_list', this)">القائمة وكشوف الحساب</a>
+          </div>
+        </details>
+
+        <!-- المستخدمون والصلاحيات -->
+        <details class="nav-group" data-module="users">
+          <summary><span><i class="bi bi-shield-lock me-2"></i> المستخدمون والصلاحيات</span><i class="bi bi-chevron-left nav-arrow"></i></summary>
+          <div class="nav-sub">
+            <a class="nav-link" onclick="navigate('users_new', this)">+ إضافة مستخدم وصلاحياته</a>
+            <a class="nav-link" onclick="navigate('users_list', this)">إدارة المستخدمين وكلمات المرور</a>
+          </div>
+        </details>
+
+        <!-- مساعد AI الذكي -->
+        <a class="nav-link" data-module="ai" onclick="navigate('ai_chat', this)">
+          <i class="bi bi-stars me-2"></i> مساعد AI الذكي
+        </a>
+
+        <!-- إعدادات الشركة -->
+        <details class="nav-group" data-module="settings">
+          <summary><span><i class="bi bi-gear me-2"></i> إعدادات الشركة</span><i class="bi bi-chevron-left nav-arrow"></i></summary>
+          <div class="nav-sub">
+            <a class="nav-link" onclick="navigate('settings_company', this)">بيانات الشركة والعملة</a>
+            <a class="nav-link" onclick="navigate('settings_print', this)">إعدادات الضريبة والطباعة</a>
+          </div>
+        </details>
+      </nav>
+
+      <button class="btn btn-outline-light btn-sm mt-3" onclick="doLogout()"><i class="bi bi-box-arrow-right"></i> تسجيل الخروج</button>
+    </aside>
+
+    <main class="flex-grow-1 p-4" id="mainContent"></main>
+  </div>
+</div>
+
+<div id="takweenPrintArea"></div>
+
+<script>
+const ALL_MODULES = [
+  { key: 'dashboard', label: 'لوحة المؤشرات' },
+  { key: 'sales', label: 'المبيعات والباركود' },
+  { key: 'purchases', label: 'المشتريات والتوريد' },
+  { key: 'inventory', label: 'المخازن والأسعار' },
+  { key: 'branches', label: 'الفروع والتحويلات' },
+  { key: 'treasury', label: 'الخزينة والسندات' },
+  { key: 'parties', label: 'العملاء والموردون' },
+  { key: 'users', label: 'المستخدمون والصلاحيات' },
+  { key: 'settings', label: 'إعدادات الشركة' },
+  { key: 'ai', label: 'مساعد AI الذكي' }
+];
+
+let currentUser = JSON.parse(localStorage.getItem('takween_user') || 'null');
+let companySettings = { companyName: 'TakweenOS', currency: 'EGP', defaultTaxRate: 14, taxNumber: '', phone: '', address: '', invoiceFooter: '' };
+let cachedProducts = [];
+let invoiceCart = [];
+
+function hasPermission(modKey) {
+  if (!currentUser) return false;
+  if (currentUser.role === 'Admin' || currentUser.allowedModules === 'all') return true;
+  const list = (currentUser.allowedModules || '').split(',').map(x => x.trim());
+  return list.includes(modKey);
+}
+
+function applySidebarPermissions() {
+  document.querySelectorAll('#sidebarNav [data-module]').forEach(el => {
+    const mod = el.getAttribute('data-module');
+    if (hasPermission(mod)) el.classList.remove('d-none');
+    else el.classList.add('d-none');
+  });
+}
+
+async function api(url, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
+  if (!res.ok) {
+    alert((data && data.message) ? data.message : 'حدث خطأ أثناء تنفيذ العملية');
+    return null;
+  }
+  return data;
+}
+
+async function doLogin() {
+  const errEl = document.getElementById('loginError');
+  if (errEl) errEl.innerText = '';
+  const identifier = (document.getElementById('loginEmail').value || '').trim();
+  const password = document.getElementById('loginPass').value || '';
+  if (!identifier || !password) {
+    if (errEl) errEl.innerText = 'يرجى إدخال username و password';
+    return;
+  }
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: identifier, userName: identifier, username: identifier, password })
+  });
+  const text = await res.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch { data = { message: text }; }
+  if (!res.ok) {
+    if (errEl) errEl.innerText = data.message || data.title || 'فشل تسجيل الدخول';
+    return;
+  }
+  currentUser = data.user || data.data || { fullName: identifier, email: identifier, role: 'Admin', allowedModules: 'all' };
+  const token = data.token || data.accessToken || (data.data && data.data.token) || '';
+  if (token) {
+    localStorage.setItem('takween_jwt_token', token);
+    localStorage.setItem('token', token);
+  }
+  localStorage.setItem('takween_user', JSON.stringify(currentUser));
+  localStorage.setItem('user', JSON.stringify(currentUser));
+  initApp();
+}
+
+function doLogout() {
+  localStorage.removeItem('takween_user');
+  location.reload();
+}
+
+async function initApp() {
+  if (!currentUser) return;
+  document.getElementById('loginView').classList.add('d-none');
+  document.getElementById('appView').classList.remove('d-none');
+  document.getElementById('currentUserBadge').innerText = `${currentUser.fullName} (${currentUser.role})`;
+  applySidebarPermissions();
+
+  const s = await api('/api/enterprise/settings');
+  if (s) {
+    companySettings = s;
+    document.getElementById('brandCompanyName').innerText = s.companyName;
+  }
+
+  // فتح أول قسم متاح للمستخدم حسب صلاحياته
+  if (hasPermission('dashboard')) renderDashboard();
+  else if (hasPermission('sales')) navigate('sales_new');
+  else if (hasPermission('purchases')) navigate('purchases_new');
+  else if (hasPermission('inventory')) navigate('inventory_list');
+  else if (hasPermission('treasury')) navigate('treasury_new');
+  else if (hasPermission('parties')) navigate('parties_list');
+  else document.getElementById('mainContent').innerHTML = `<div class="alert alert-warning">لا توجد صلاحيات مفعلة لهذا الحساب. تواصل مع مدير النظام.</div>`;
+}
+
+function navigate(route, el) {
+  document.querySelectorAll('.sidebar .nav-link').forEach(a => a.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  if (route === 'dashboard') renderDashboard();
+  else if (route === 'sales_new') renderInvoiceNew('Sale');
+  else if (route === 'sales_list') renderInvoiceList('Sale');
+  else if (route === 'purchases_new') renderInvoiceNew('Purchase');
+  else if (route === 'purchases_list') renderInvoiceList('Purchase');
+  else if (route === 'inventory_new') renderInventoryNew();
+  else if (route === 'inventory_list') renderInventoryList();
+  else if (route === 'branches_manage') renderBranchesManage();
+  else if (route === 'transfers_new') renderTransfersNew();
+  else if (route === 'transfers_list') renderTransfersList();
+  else if (route === 'treasury_new') renderTreasuryNew();
+  else if (route === 'treasury_list') renderTreasuryList();
+  else if (route === 'parties_new') renderPartiesNew();
+  else if (route === 'parties_list') renderPartiesList();
+  else if (route === 'users_new') renderUsersNew();
+  else if (route === 'users_list') renderUsersList();
+  else if (route === 'settings_company') renderSettingsCompany();
+  else if (route === 'settings_print') renderSettingsPrint();
+  else if (route === 'ai_chat') renderAiChat();
+}
+
+// 1. لوحة المؤشرات
+async function renderDashboard() {
+  const d = await api('/api/enterprise/dashboard') || { totalSales: 0, totalPurchases: 0, treasuryBalance: 0, productsCount: 0, lowStockCount: 0, recentLogs: [] };
+  const c = companySettings.currency;
+  document.getElementById('mainContent').innerHTML = `
+    <h4 class="fw-bold mb-4">لوحة المؤشرات العامة</h4>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><div class="card p-3"><small class="text-muted">إجمالي المبيعات</small><h4 class="text-primary fw-bold mt-1">${Number(d.totalSales).toFixed(2)} ${c}</h4></div></div>
+      <div class="col-md-3"><div class="card p-3"><small class="text-muted">إجمالي المشتريات</small><h4 class="text-warning fw-bold mt-1">${Number(d.totalPurchases).toFixed(2)} ${c}</h4></div></div>
+      <div class="col-md-3"><div class="card p-3"><small class="text-muted">رصيد الخزائن</small><h4 class="text-success fw-bold mt-1">${Number(d.treasuryBalance).toFixed(2)} ${c}</h4></div></div>
+      <div class="col-md-3"><div class="card p-3"><small class="text-muted">الأصناف / نواقص المخزون</small><h4 class="fw-bold mt-1">${d.productsCount} / <span class="text-danger">${d.lowStockCount}</span></h4></div></div>
+    </div>
+    <div class="card p-3">
+      <h6 class="fw-bold mb-3">آخر الحركات في النظام</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>الوقت</th><th>الإجراء</th><th>القسم</th><th>التفاصيل</th></tr></thead>
+        <tbody>${(d.recentLogs || []).map(l => `<tr><td>${new Date(l.timestamp).toLocaleString('ar-EG')}</td><td>${l.action}</td><td>${l.entityName}</td><td>${l.details}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// 2. المبيعات والمشتريات (صفحة مستقلة للإضافة + صفحة مستقلة للسجل)
+async function renderInvoiceNew(type) {
+  const isSale = type === 'Sale';
+  cachedProducts = await api('/api/inventory/products') || [];
+  const parties = await api(`/api/sales/parties?type=${isSale ? 'Customer' : 'Supplier'}`) || [];
+  const warehouses = await api('/api/enterprise/warehouses') || [];
+  invoiceCart = [];
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">${isSale ? 'إضافة فاتورة بيع جديدة' : 'إضافة فاتورة شراء جديدة'}</h4>
+      <button class="btn btn-outline-primary btn-sm" onclick="navigate('${isSale ? 'sales_list' : 'purchases_list'}')">عرض سجل الفواتير</button>
+    </div>
+
+    <div class="card p-3">
+      <div class="row g-2 mb-3">
+        <div class="col-md-3">
+          <label class="form-label">الباركود (اختياري)</label>
+          <input id="barcodeScannerInput" class="form-control" placeholder="امسح الباركود إن وجد + Enter" onkeydown="if(event.key==='Enter') scanBarcodeItem('${type}')" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">اختر الصنف</label>
+          <select id="invProductSelect" class="form-select" onchange="fillSelectedProductPrice('${type}')">
+            <option value="">-- اختر صنف --</option>
+            ${cachedProducts.map(p => `<option value="${p.id}">${p.name} (متاح: ${p.stockQuantity})</option>`).join('')}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">الكمية</label>
+          <input id="invQty" type="number" class="form-control" value="1" min="0.1" step="0.1" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">السعر</label>
+          <input id="invPrice" type="number" class="form-control" value="0" step="0.01" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button class="btn btn-primary w-100" onclick="addCartItem()"><i class="bi bi-plus-circle"></i> إضافة</button>
+        </div>
+      </div>
+
+      <table class="table table-bordered text-center align-middle">
+        <thead class="table-light"><tr><th>الصنف</th><th>الباركود</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>حذف</th></tr></thead>
+        <tbody id="cartBody"></tbody>
+      </table>
+
+      <div class="row g-2 mt-2">
+        <div class="col-md-3">
+          <label class="form-label">${isSale ? 'العميل' : 'المورد'}</label>
+          <select id="invParty" class="form-select">
+            <option value="">${isSale ? 'عميل نقدي مباشر' : 'مورد نقدي'}</option>
+            ${parties.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">المخزن</label>
+          <select id="invWarehouse" class="form-select">
+            ${warehouses.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">طريقة الدفع</label>
+          <select id="invPayment" class="form-select">
+            <option value="Cash">نقدي (خزينة)</option>
+            <option value="Credit">آجل (على الحساب)</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">الخصم</label>
+          <input id="invDiscount" type="number" class="form-control" value="0" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">الضريبة %</label>
+          <input id="invTax" type="number" class="form-control" value="${companySettings.defaultTaxRate}" />
+        </div>
+      </div>
+      <div class="mt-3 d-flex gap-2 flex-wrap">
+        <button class="btn btn-success" onclick="saveInvoice('${type}', false)"><i class="bi bi-check2-circle"></i> حفظ الفاتورة</button>
+        <button class="btn btn-dark" onclick="saveInvoice('${type}', 'A4')"><i class="bi bi-printer"></i> حفظ وطباعة A4</button>
+        <button class="btn btn-outline-dark" onclick="saveInvoice('${type}', '80mm')"><i class="bi bi-receipt-cutoff"></i> حفظ وطباعة رسيت 80mm</button>
+      </div>
+    </div>
+  `;
+}
+
+async function renderInvoiceList(type) {
+  const isSale = type === 'Sale';
+  const invoices = await api(`/api/sales/invoices?type=${type}`) || [];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">${isSale ? 'سجل فواتير المبيعات' : 'سجل فواتير المشتريات'}</h4>
+      <button class="btn btn-primary btn-sm" onclick="navigate('${isSale ? 'sales_new' : 'purchases_new'}')">+ إضافة فاتورة جديدة</button>
+    </div>
+    <div class="card p-3">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>رقم الفاتورة</th><th>الطرف</th><th>طريقة الدفع</th><th>التاريخ</th><th>الإجمالي</th><th>طباعة</th></tr></thead>
+        <tbody>
+          ${invoices.map(i => `
+            <tr>
+              <td class="fw-bold">${i.invoiceNumber}</td>
+              <td>${i.partyName}</td>
+              <td>${i.paymentMethod === 'Cash' ? 'نقدي' : 'آجل'}</td>
+              <td>${new Date(i.invoiceDate).toLocaleDateString('ar-EG')}</td>
+              <td class="fw-bold text-primary">${Number(i.totalAmount).toFixed(2)} ${companySettings.currency}</td>
+              <td>
+                <button class="btn btn-sm btn-outline-primary" onclick='TakweenPrint.printInvoiceA4(${JSON.stringify(i)})'>A4</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick='TakweenPrint.printThermalReceipt(${JSON.stringify(i)})'>80mm</button>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function fillSelectedProductPrice(type) {
+  const id = document.getElementById('invProductSelect').value;
+  const p = cachedProducts.find(x => x.id === id);
+  if (p) document.getElementById('invPrice').value = type === 'Purchase' ? p.costPrice : p.unitPrice;
+}
+
+async function scanBarcodeItem(type) {
+  const input = document.getElementById('barcodeScannerInput');
+  const code = input.value.trim();
+  if (!code) return;
+  const prod = await api(`/api/inventory/products/by-barcode/${encodeURIComponent(code)}`);
+  input.value = '';
+  if (!prod) return;
+  const price = type === 'Purchase' ? prod.costPrice : prod.unitPrice;
+  const existing = invoiceCart.find(x => x.productId === prod.id);
+  if (existing) existing.quantity += 1;
+  else invoiceCart.push({ productId: prod.id, productName: prod.name, barcode: prod.barcode || '-', quantity: 1, unitPrice: price });
+  renderCartTable();
+}
+
+function addCartItem() {
+  const id = document.getElementById('invProductSelect').value;
+  const prod = cachedProducts.find(x => x.id === id);
+  if (!prod) return alert('اختر الصنف أولاً');
+  const qty = parseFloat(document.getElementById('invQty').value) || 1;
+  const price = parseFloat(document.getElementById('invPrice').value) || prod.unitPrice;
+  invoiceCart.push({ productId: prod.id, productName: prod.name, barcode: prod.barcode || '-', quantity: qty, unitPrice: price });
+  renderCartTable();
+}
+
+function renderCartTable() {
+  document.getElementById('cartBody').innerHTML = invoiceCart.map((item, idx) => `
+    <tr>
+      <td>${item.productName}</td>
+      <td>${item.barcode || '-'}</td>
+      <td>${item.quantity}</td>
+      <td>${Number(item.unitPrice).toFixed(2)}</td>
+      <td class="fw-bold">${(item.quantity * item.unitPrice).toFixed(2)}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="invoiceCart.splice(${idx},1);renderCartTable()">×</button></td>
+    </tr>`).join('');
+}
+
+async function saveInvoice(type, printMode) {
+  if (invoiceCart.length === 0) return alert('أضف أصنافاً للفاتورة أولاً');
+  const partyId = document.getElementById('invParty').value || null;
+  const warehouseId = document.getElementById('invWarehouse').value || null;
+  const payload = {
+    invoiceType: type,
+    partyId,
+    warehouseId,
+    paymentMethod: document.getElementById('invPayment').value,
+    discountAmount: parseFloat(document.getElementById('invDiscount').value) || 0,
+    taxRate: parseFloat(document.getElementById('invTax').value) || 0,
+    items: invoiceCart
+  };
+  const saved = await api('/api/sales/invoices', 'POST', payload);
+  if (saved) {
+    if (printMode === 'A4') TakweenPrint.printInvoiceA4(saved);
+    else if (printMode === '80mm') TakweenPrint.printThermalReceipt(saved);
+    renderInvoiceList(type);
+  }
+}
+
+// 3. المخازن والأصناف (إضافة صنف + قائمة الأصناف منفصلين)
+function renderInventoryNew() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">إضافة صنف جديد للمخزن</h4>
+      <button class="btn btn-outline-primary btn-sm" onclick="navigate('inventory_list')">عرض قائمة الأصناف</button>
+    </div>
+    <div class="card p-4" style="max-width:750px;">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">اسم الصنف *</label><input id="pName" class="form-control" placeholder="اكتب اسم الصنف" /></div>
+        <div class="col-md-6"><label class="form-label">الباركود (اختياري - اتركه فارغاً إن لم يوجد)</label><input id="pBarcode" class="form-control" placeholder="اختياري" /></div>
+        <div class="col-md-4"><label class="form-label">سعر التكلفة</label><input id="pCost" type="number" class="form-control" value="0" /></div>
+        <div class="col-md-4"><label class="form-label">سعر البيع</label><input id="pPrice" type="number" class="form-control" value="0" /></div>
+        <div class="col-md-4"><label class="form-label">الرصيد الافتتاحي</label><input id="pQty" type="number" class="form-control" value="0" /></div>
+      </div>
+      <button class="btn btn-primary mt-3" onclick="createNewProduct()"><i class="bi bi-check-lg"></i> حفظ الصنف</button>
+    </div>
+  `;
+}
+
+async function createNewProduct() {
+  const name = document.getElementById('pName').value.trim();
+  if (!name) return alert('اكتب اسم الصنف');
+  const res = await api('/api/inventory/products', 'POST', {
+    name,
+    barcode: document.getElementById('pBarcode').value.trim(),
+    costPrice: parseFloat(document.getElementById('pCost').value) || 0,
+    unitPrice: parseFloat(document.getElementById('pPrice').value) || 0,
+    stockQuantity: parseFloat(document.getElementById('pQty').value) || 0
+  });
+  if (res) navigate('inventory_list');
+}
+
+async function renderInventoryList() {
+  cachedProducts = await api('/api/inventory/products') || [];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">قائمة الأصناف والأسعار</h4>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary btn-sm" onclick="navigate('inventory_new')">+ إضافة صنف</button>
+        <button class="btn btn-outline-dark btn-sm" onclick="TakweenPrint.printInventoryReport(cachedProducts)"><i class="bi bi-printer"></i> تقرير الجرد</button>
+      </div>
+    </div>
+    <div class="card p-3">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>الباركود</th><th>الصنف</th><th>التكلفة</th><th>سعر البيع</th><th>الرصيد</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          ${cachedProducts.map(p => `
+            <tr>
+              <td>${p.barcode ? `<code>${p.barcode}</code>` : '<span class="text-muted">بدون باركود</span>'}</td>
+              <td class="fw-bold">${p.name}</td>
+              <td>${Number(p.costPrice).toFixed(2)}</td>
+              <td class="text-primary fw-bold">${Number(p.unitPrice).toFixed(2)}</td>
+              <td>${p.stockQuantity}</td>
+              <td class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-primary" onclick="editProductPrice('${p.id}')">تعديل السعر</button>
+                ${p.barcode ? `<button class="btn btn-sm btn-outline-dark" onclick='printProductBarcodePrompt(${JSON.stringify(p)})'><i class="bi bi-upc-scan"></i> باركود</button>` : ''}
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function editProductPrice(id) {
+  const p = cachedProducts.find(x => x.id === id);
+  if (!p) return;
+  const newPrice = prompt(`سعر البيع الجديد للصنف (${p.name}):`, p.unitPrice);
+  if (newPrice === null) return;
+  const newCost = prompt(`سعر التكلفة الجديد للصنف (${p.name}):`, p.costPrice);
+  if (newCost === null) return;
+  await api(`/api/inventory/products/${id}`, 'PUT', { unitPrice: parseFloat(newPrice), costPrice: parseFloat(newCost) });
+  renderInventoryList();
+}
+
+function printProductBarcodePrompt(prod) {
+  const count = parseInt(prompt(`كم ملصق باركود تريد طباعته للصنف (${prod.name})؟`, '4') || '0');
+  if (count > 0) TakweenPrint.printBarcodeLabels(prod, count);
+}
+
+// 4. الفروع والمخازن والتحويلات (3 صفحات فرعية مستقلة)
+async function renderBranchesManage() {
+  const branches = await api('/api/enterprise/branches') || [];
+  const warehouses = await api('/api/enterprise/warehouses') || [];
+  document.getElementById('mainContent').innerHTML = `
+    <h4 class="fw-bold mb-3">إدارة الفروع والمخازن</h4>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card p-3">
+          <h6 class="fw-bold mb-3">إضافة فرع جديد</h6>
+          <div class="d-flex gap-2 mb-3">
+            <input id="brName" class="form-control" placeholder="اسم الفرع" />
+            <input id="brCode" class="form-control" placeholder="الكود" />
+            <button class="btn btn-primary" onclick="addBranch()">حفظ</button>
+          </div>
+          <ul class="list-group list-group-flush">${branches.map(b => `<li class="list-group-item d-flex justify-content-between"><span>${b.name}</span><span class="badge bg-secondary">${b.code || '-'}</span></li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card p-3">
+          <h6 class="fw-bold mb-3">إضافة مخزن تابع لفرع</h6>
+          <div class="d-flex gap-2 mb-3">
+            <input id="whName" class="form-control" placeholder="اسم المخزن" />
+            <select id="whBranch" class="form-select">${branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('')}</select>
+            <button class="btn btn-primary" onclick="addWarehouse()">حفظ</button>
+          </div>
+          <ul class="list-group list-group-flush">${warehouses.map(w => `<li class="list-group-item d-flex justify-content-between"><span>${w.name}</span><small class="text-muted">${w.branch?.name || ''}</small></li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function addBranch() {
+  const name = document.getElementById('brName').value.trim();
+  if (!name) return;
+  await api('/api/enterprise/branches', 'POST', { name, code: document.getElementById('brCode').value.trim() });
+  renderBranchesManage();
+}
+
+async function addWarehouse() {
+  const name = document.getElementById('whName').value.trim();
+  const branchId = document.getElementById('whBranch').value;
+  if (!name || !branchId) return;
+  await api('/api/enterprise/warehouses', 'POST', { name, branchId });
+  renderBranchesManage();
+}
+
+async function renderTransfersNew() {
+  const warehouses = await api('/api/enterprise/warehouses') || [];
+  const products = await api('/api/inventory/products') || [];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">إنشاء إذن تحويل مخزني</h4>
+      <button class="btn btn-outline-primary btn-sm" onclick="navigate('transfers_list')">عرض سجل التحويلات</button>
+    </div>
+    <div class="card p-4" style="max-width:750px;">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">من مخزن</label><select id="trFrom" class="form-select">${warehouses.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}</select></div>
+        <div class="col-md-6"><label class="form-label">إلى مخزن</label><select id="trTo" class="form-select">${warehouses.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}</select></div>
+        <div class="col-md-8"><label class="form-label">الصنف</label><select id="trProd" class="form-select">${products.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+        <div class="col-md-4"><label class="form-label">الكمية</label><input id="trQty" type="number" class="form-control" value="1" /></div>
+      </div>
+      <button class="btn btn-success mt-3" onclick="createTransfer()">تنفيذ التحويل</button>
+    </div>
+  `;
+}
+
+async function createTransfer() {
+  const res = await api('/api/enterprise/transfers', 'POST', {
+    fromWarehouseId: document.getElementById('trFrom').value,
+    toWarehouseId: document.getElementById('trTo').value,
+    items: [{ productId: document.getElementById('trProd').value, quantity: parseFloat(document.getElementById('trQty').value) || 1 }]
+  });
+  if (res) navigate('transfers_list');
+}
+
+async function renderTransfersList() {
+  const transfers = await api('/api/enterprise/transfers') || [];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">سجل أذونات التحويل المخزني</h4>
+      <button class="btn btn-primary btn-sm" onclick="navigate('transfers_new')">+ إذن تحويل جديد</button>
+    </div>
+    <div class="card p-3">
+      <table class="table mb-0">
+        <thead><tr><th>رقم الإذن</th><th>من مخزن</th><th>إلى مخزن</th><th>التاريخ</th><th>طباعة</th></tr></thead>
+        <tbody>
+          ${transfers.map(t => `
+            <tr>
+              <td>${t.transferNumber}</td>
+              <td>${t.fromWarehouse?.name || '-'}</td>
+              <td>${t.toWarehouse?.name || '-'}</td>
+              <td>${new Date(t.transferDate).toLocaleDateString('ar-EG')}</td>
+              <td><button class="btn btn-sm btn-outline-dark" onclick='TakweenPrint.printStockTransfer(${JSON.stringify(t)})'><i class="bi bi-printer"></i> طباعة الإذن</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// 5. الخزينة والسندات (إضافة سند + سجل السندات منفصلين)
+async function renderTreasuryNew() {
+  const treasuries = await api('/api/enterprise/treasuries') || [];
+  const parties = await api('/api/sales/parties') || [];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">تسجيل سند قبض أو صرف</h4>
+      <button class="btn btn-outline-primary btn-sm" onclick="navigate('treasury_list')">عرض أرصدة الخزائن والسندات</button>
+    </div>
+    <div class="card p-4" style="max-width:750px;">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">نوع السند</label>
+          <select id="vType" class="form-select">
+            <option value="Receipt">سند قبض (وارد للخزينة)</option>
+            <option value="Payment">سند صرف (صادر من الخزينة)</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">الخزينة</label>
+          <select id="vTreasury" class="form-select">${treasuries.map(t => `<option value="${t.id}">${t.name} (${Number(t.currentBalance).toFixed(2)})</option>`).join('')}</select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">الطرف (اختياري)</label>
+          <select id="vParty" class="form-select">
+            <option value="">-- مصروف / إيراد عام --</option>
+            ${parties.map(p => `<option value="${p.id}">${p.name} (${p.type === 'Customer' ? 'عميل' : 'مورد'})</option>`).join('')}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">المبلغ</label>
+          <input id="vAmount" type="number" class="form-control" placeholder="0.00" />
+        </div>
+        <div class="col-12">
+          <label class="form-label">البيان / الملاحظات</label>
+          <input id="vNotes" class="form-control" placeholder="اكتب سبب السند" />
+        </div>
+      </div>
+      <button class="btn btn-primary mt-3" onclick="createVoucher()">حفظ السند</button>
+    </div>
+  `;
+}
+
+async function createVoucher() {
+  const amount = parseFloat(document.getElementById('vAmount').value);
+  if (!amount || amount <= 0) return alert('أدخل مبلغاً صحيحاً');
+  const res = await api('/api/enterprise/treasury-transactions', 'POST', {
+    transactionType: document.getElementById('vType').value,
+    treasuryId: document.getElementById('vTreasury').value,
+    partyId: document.getElementById('vParty').value || null,
+    amount,
+    notes: document.getElementById('vNotes').value.trim()
+  });
+  if (res) navigate('treasury_list');
+}
+
+async function renderTreasuryList() {
+  const treasuries = await api('/api/enterprise/treasuries') || [];
+  const vouchers = await api('/api/enterprise/treasury-transactions') || [];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">أرصدة الخزائن وسجل السندات</h4>
+      <button class="btn btn-primary btn-sm" onclick="navigate('treasury_new')">+ تسجيل سند جديد</button>
+    </div>
+    <div class="row g-3 mb-4">
+      ${treasuries.map(t => `<div class="col-md-4"><div class="card p-3"><small class="text-muted">${t.name}</small><h4 class="text-success fw-bold">${Number(t.currentBalance).toFixed(2)} ${companySettings.currency}</h4></div></div>`).join('')}
+    </div>
+    <div class="card p-3">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>رقم السند</th><th>النوع</th><th>الطرف</th><th>المبلغ</th><th>البيان</th><th>طباعة</th></tr></thead>
+        <tbody>
+          ${vouchers.map(v => `
+            <tr>
+              <td>${v.voucherNumber}</td>
+              <td><span class="badge ${v.transactionType === 'Receipt' ? 'bg-success' : 'bg-danger'}">${v.transactionType === 'Receipt' ? 'قبض' : 'صرف'}</span></td>
+              <td>${v.partyName || 'عام'}</td>
+              <td class="fw-bold">${Number(v.amount).toFixed(2)}</td>
+              <td>${v.notes}</td>
+              <td><button class="btn btn-sm btn-outline-dark" onclick='TakweenPrint.printVoucher(${JSON.stringify(v)})'><i class="bi bi-printer"></i> طباعة السند</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// 6. العملاء والموردون (إضافة + قائمة منفصلين)
+function renderPartiesNew() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">إضافة عميل أو مورد جديد</h4>
+      <button class="btn btn-outline-primary btn-sm" onclick="navigate('parties_list')">عرض القائمة وكشوف الحساب</button>
+    </div>
+    <div class="card p-4" style="max-width:700px;">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">الاسم *</label><input id="partyName" class="form-control" placeholder="اسم العميل أو المورد" /></div>
+        <div class="col-md-6"><label class="form-label">النوع</label><select id="partyType" class="form-select"><option value="Customer">عميل</option><option value="Supplier">مورد</option></select></div>
+        <div class="col-md-6"><label class="form-label">رقم الهاتف</label><input id="partyPhone" class="form-control" placeholder="اختياري" /></div>
+        <div class="col-md-6"><label class="form-label">الرصيد الافتتاحي</label><input id="partyOpen" type="number" class="form-control" value="0" /></div>
+      </div>
+      <button class="btn btn-primary mt-3" onclick="createParty()">حفظ البيانات</button>
+    </div>
+  `;
+}
+
+async function createParty() {
+  const name = document.getElementById('partyName').value.trim();
+  if (!name) return alert('اكتب الاسم');
+  const res = await api('/api/sales/parties', 'POST', {
+    name,
+    type: document.getElementById('partyType').value,
+    phone: document.getElementById('partyPhone').value.trim(),
+    openingBalance: parseFloat(document.getElementById('partyOpen').value) || 0
+  });
+  if (res) navigate('parties_list');
+}
+
+async function renderPartiesList() {
+  const parties = await api('/api/sales/parties') || [];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">قائمة العملاء والموردين وكشوف الحساب</h4>
+      <button class="btn btn-primary btn-sm" onclick="navigate('parties_new')">+ إضافة عميل / مورد</button>
+    </div>
+    <div class="card p-3">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>الرصيد الحالي</th><th>كشف حساب</th></tr></thead>
+        <tbody>
+          ${parties.map(p => `
+            <tr>
+              <td class="fw-bold">${p.name}</td>
+              <td>${p.type === 'Customer' ? 'عميل' : 'مورد'}</td>
+              <td>${p.phone || '-'}</td>
+              <td class="fw-bold">${Number(p.currentBalance).toFixed(2)} ${companySettings.currency}</td>
+              <td><button class="btn btn-sm btn-outline-primary" onclick="printPartyStatement('${p.id}')"><i class="bi bi-printer"></i> طباعة كشف حساب</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function printPartyStatement(id) {
+  const data = await api(`/api/sales/parties/${id}/statement`);
+  if (data) TakweenPrint.printAccountStatement(data.party.name, data.party.openingBalance, data.movements);
+}
+
+// 7. المستخدمون والصلاحيات (تحديد الأقسام المسموحة لكل مستخدم)
+function renderUsersNew() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">إضافة مستخدم جديد وتحديد صلاحياته</h4>
+      <button class="btn btn-outline-primary btn-sm" onclick="navigate('users_list')">عرض المستخدمين الحاليين</button>
+    </div>
+    <div class="card p-4" style="max-width:750px;">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label">الاسم الكامل</label><input id="uName" class="form-control" placeholder="مثال: أحمد - موظف مبيعات" /></div>
+        <div class="col-md-6"><label class="form-label">البريد الإلكتروني</label><input id="uEmail" class="form-control" placeholder="sales@company.com" /></div>
+        <div class="col-md-6"><label class="form-label">كلمة المرور</label><input id="uPass" type="password" class="form-control" placeholder="6 أحرف على الأقل" /></div>
+        <div class="col-md-6">
+          <label class="form-label">الدور الوظيفي</label>
+          <select id="uRole" class="form-select" onchange="toggleRoleCheckboxes()">
+            <option value="Sales">موظف مبيعات (صلاحيات محددة)</option>
+            <option value="Accountant">محاسب (صلاحيات محددة)</option>
+            <option value="Storekeeper">أمين مخزن (صلاحيات محددة)</option>
+            <option value="Admin">مدير نظام (كامل الصلاحيات)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="permCheckboxesBox" class="border rounded p-3 bg-light mb-3">
+        <label class="form-label fw-bold mb-2">حدد الشاشات التي يُسمح لهذا المستخدم برؤيتها فقط:</label>
+        <div class="row g-2">
+          ${ALL_MODULES.map(m => `
+            <div class="col-md-4">
+              <div class="form-check">
+                <input class="form-check-input perm-chk" type="checkbox" value="${m.key}" id="chk_${m.key}" ${m.key === 'sales' ? 'checked' : ''}>
+                <label class="form-check-label" for="chk_${m.key}">${m.label}</label>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="createUser()">حفظ المستخدم والصلاحيات</button>
+    </div>
+  `;
+}
+
+function toggleRoleCheckboxes() {
+  const role = document.getElementById('uRole').value;
+  const box = document.getElementById('permCheckboxesBox');
+  if (role === 'Admin') box.classList.add('d-none');
+  else box.classList.remove('d-none');
+}
+
+async function createUser() {
+  const role = document.getElementById('uRole').value;
+  let allowedModules = 'all';
+  if (role !== 'Admin') {
+    const selected = Array.from(document.querySelectorAll('.perm-chk:checked')).map(c => c.value);
+    if (selected.length === 0) return alert('اختر شاشة واحدة على الأقل للمستخدم');
+    allowedModules = selected.join(',');
+  }
+  const res = await api('/api/auth/users', 'POST', {
+    fullName: document.getElementById('uName').value,
+    email: document.getElementById('uEmail').value,
+    password: document.getElementById('uPass').value,
+    role,
+    allowedModules
+  });
+  if (res) navigate('users_list');
+}
+
+async function renderUsersList() {
+  const users = await api('/api/auth/users') || [];
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">إدارة المستخدمين والصلاحيات وكلمات المرور</h4>
+      <button class="btn btn-primary btn-sm" onclick="navigate('users_new')">+ إضافة مستخدم جديد</button>
+    </div>
+    <div class="card p-3">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الدور</th><th>الأقسام المسموحة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          ${users.map(u => `
+            <tr>
+              <td class="fw-bold">${u.fullName}</td>
+              <td>${u.email}</td>
+              <td><span class="badge bg-primary">${u.role}</span></td>
+              <td><small>${u.allowedModules === 'all' ? 'جميع الأقسام' : u.allowedModules}</small></td>
+              <td class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-primary" onclick="editUserPerms('${u.id}', '${u.role}', '${u.allowedModules}')">تعديل الصلاحيات</button>
+                <button class="btn btn-sm btn-outline-warning" onclick="changeUserPass('${u.id}', '${u.email}')">تغيير الباسورد</button>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function editUserPerms(userId, currentRole, currentMods) {
+  const available = ALL_MODULES.map(m => `${m.key} (${m.label})`).join('\n');
+  const input = prompt(`اكتب رموز الأقسام المسموحة مفصولة بفاصلة أو اكتب all للكل:\n${available}`, currentMods);
+  if (input === null) return;
+  const newRole = input.trim() === 'all' ? 'Admin' : (currentRole === 'Admin' ? 'Sales' : currentRole);
+  const res = await api('/api/auth/permissions', 'PUT', { userId, role: newRole, allowedModules: input.trim() });
+  if (res) {
+    alert(res.message);
+    renderUsersList();
+  }
+}
+
+async function changeUserPass(userId, email) {
+  const newPassword = prompt(`أدخل كلمة المرور الجديدة للحساب (${email}) (6 أحرف على الأقل):`);
+  if (!newPassword) return;
+  const res = await api('/api/auth/change-password', 'PUT', { userId, newPassword });
+  if (res) alert(res.message);
+}
+
+// 8. إعدادات الشركة (صفحتان فرعيتان)
+async function renderSettingsCompany() {
+  const s = await api('/api/enterprise/settings') || companySettings;
+  document.getElementById('mainContent').innerHTML = `
+    <h4 class="fw-bold mb-3">بيانات الشركة والعملة</h4>
+    <div class="card p-4" style="max-width:650px;">
+      <div class="mb-3"><label class="form-label">اسم الشركة</label><input id="sName" class="form-control" value="${s.companyName}" /></div>
+      <div class="row g-2 mb-3">
+        <div class="col-md-6"><label class="form-label">الرقم الضريبي</label><input id="sTaxNum" class="form-control" value="${s.taxNumber || ''}" /></div>
+        <div class="col-md-6"><label class="form-label">السجل التجاري</label><input id="sCr" class="form-control" value="${s.commercialRegister || ''}" /></div>
+      </div>
+      <div class="mb-3"><label class="form-label">العملة</label><input id="sCurrency" class="form-control" value="${s.currency}" /></div>
+      <div class="mb-3"><label class="form-label">العنوان</label><input id="sAddress" class="form-control" value="${s.address || ''}" /></div>
+      <div class="mb-3"><label class="form-label">الهاتف</label><input id="sPhone" class="form-control" value="${s.phone || ''}" /></div>
+      <button class="btn btn-primary" onclick="saveSettingsPart1()">حفظ البيانات</button>
+    </div>
+  `;
+}
+
+async function saveSettingsPart1() {
+  const updated = await api('/api/enterprise/settings', 'PUT', {
+    ...companySettings,
+    companyName: document.getElementById('sName').value,
+    taxNumber: document.getElementById('sTaxNum').value,
+    commercialRegister: document.getElementById('sCr').value,
+    currency: document.getElementById('sCurrency').value,
+    phone: document.getElementById('sPhone').value,
+    address: document.getElementById('sAddress').value
+  });
+  if (updated) {
+    companySettings = updated;
+    document.getElementById('brandCompanyName').innerText = updated.companyName;
+    alert('تم حفظ بيانات الشركة');
+  }
+}
+
+async function renderSettingsPrint() {
+  const s = await api('/api/enterprise/settings') || companySettings;
+  document.getElementById('mainContent').innerHTML = `
+    <h4 class="fw-bold mb-3">إعدادات الضريبة وتذييل الفواتير المطبوعة</h4>
+    <div class="card p-4" style="max-width:650px;">
+      <div class="mb-3"><label class="form-label">نسبة الضريبة الافتراضية %</label><input id="sTaxRate" type="number" class="form-control" value="${s.defaultTaxRate}" /></div>
+      <div class="mb-3"><label class="form-label">تذييل الفاتورة المطبوعة</label><input id="sFooter" class="form-control" value="${s.invoiceFooter || ''}" /></div>
+      <button class="btn btn-primary" onclick="saveSettingsPart2()">حفظ إعدادات الطباعة</button>
+    </div>
+  `;
+}
+
+async function saveSettingsPart2() {
+  const updated = await api('/api/enterprise/settings', 'PUT', {
+    ...companySettings,
+    defaultTaxRate: parseFloat(document.getElementById('sTaxRate').value) || 0,
+    invoiceFooter: document.getElementById('sFooter').value
+  });
+  if (updated) {
+    companySettings = updated;
+    alert('تم حفظ إعدادات الضريبة والطباعة');
+  }
+}
+
+
+// 9. مساعد AI الذكي (استعلام سريع + تنفيذ أوامر مباشرة على السيستم)
+function renderAiChat() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0"><i class="bi bi-stars text-primary"></i> مساعد AI الذكي للسيستم</h4>
+      <small class="text-muted">اسأل عن حساب عميل/صنف/خزينة أو نفّذ إضافة سريعة</small>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <div class="d-flex gap-2 flex-wrap mb-3">
+        <button class="btn btn-sm btn-outline-primary" onclick="quickAiPrompt('ملخص المبيعات والخزينة')">ملخص المبيعات والخزينة</button>
+        <button class="btn btn-sm btn-outline-primary" onclick="quickAiPrompt('رصيد الخزينة')">رصيد الخزينة</button>
+        <button class="btn btn-sm btn-outline-success" onclick="quickAiPrompt('اضف عميل عميل تجريبي 01000000000 رصيد 0')">إضافة عميل سريع</button>
+        <button class="btn btn-sm btn-outline-success" onclick="quickAiPrompt('اضف صنف صنف تجريبي سعر 100 كمية 5')">إضافة صنف سريع</button>
+      </div>
+
+      <div id="aiMessagesBox" class="border rounded p-3 bg-light mb-3" style="height: 360px; overflow-y: auto;">
+        <div class="p-2 mb-2 rounded bg-white border">
+          <strong class="text-primary">مساعد TakweenOS الذكي:</strong><br/>
+          أهلاً بك! اكتب أي استفسار سريع (مثل: <em>حساب عميل أحمد</em> أو <em>رصيد الخزينة</em>) أو أمر مباشر لإضافته على السيستم (مثل: <em>اضف عميل علي 01099887766 رصيد 500</em>).
+        </div>
+      </div>
+
+      <div class="input-group">
+        <input id="aiInput" class="form-control" placeholder="اكتب سؤالك أو الأمر هنا واضغط إرسال..." onkeydown="if(event.key==='Enter') sendAiMessage()" />
+        <button class="btn btn-primary" onclick="sendAiMessage()"><i class="bi bi-send"></i> إرسال</button>
+      </div>
+    </div>
+  `;
+}
+
+function quickAiPrompt(txt) {
+  const inp = document.getElementById('aiInput');
+  if (inp) {
+    inp.value = txt;
+    sendAiMessage();
+  }
+}
+
+async function sendAiMessage() {
+  const inp = document.getElementById('aiInput');
+  const box = document.getElementById('aiMessagesBox');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+
+  box.innerHTML += `
+    <div class="p-2 mb-2 rounded bg-primary text-white text-start">
+      <strong>أنت:</strong> ${msg.replace(/</g, '&lt;')}
+    </div>
+  `;
+  box.scrollTop = box.scrollHeight;
+
+  const data = await api('/api/ai/ask', 'POST', { message: msg });
+  const replyText = (data && data.reply) ? data.reply.replace(/\n/g, '<br/>') : 'تعذر الحصول على رد.';
+
+  box.innerHTML += `
+    <div class="p-2 mb-2 rounded bg-white border">
+      <strong class="text-primary">مساعد AI:</strong><br/>
+      <div>${replyText}</div>
+    </div>
+  `;
+  box.scrollTop = box.scrollHeight;
+}
+
+// محرك الطباعة الشامل
+const TakweenPrint = {
+  triggerPrint(html) {
+    document.getElementById('takweenPrintArea').innerHTML = html;
+    setTimeout(() => window.print(), 150);
+  },
+  printInvoiceA4(inv) {
+    const rows = (inv.items || []).map((i, idx) => `
+      <tr>
+        <td style="border:1px solid #ddd;padding:6px;">${idx + 1}</td>
+        <td style="border:1px solid #ddd;padding:6px;">${i.productName}</td>
+        <td style="border:1px solid #ddd;padding:6px;">${i.quantity}</td>
+        <td style="border:1px solid #ddd;padding:6px;">${Number(i.unitPrice).toFixed(2)}</td>
+        <td style="border:1px solid #ddd;padding:6px;">${(i.quantity * i.unitPrice).toFixed(2)}</td>
+      </tr>`).join('');
+    this.triggerPrint(`
+      <div class="a4-sheet">
+        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #2563eb;padding-bottom:10px;margin-bottom:15px;">
+          <div><h2 style="margin:0;color:#2563eb;">${companySettings.companyName}</h2><div>الرقم الضريبي: ${companySettings.taxNumber || '-'}</div><div>${companySettings.address || ''} | ${companySettings.phone || ''}</div></div>
+          <div style="text-align:left;"><h3 style="margin:0;">${inv.invoiceType === 'Purchase' ? 'فاتورة مشتريات' : 'فاتورة مبيعات'}</h3><div>رقم: <strong>${inv.invoiceNumber}</strong></div><div>${new Date(inv.invoiceDate).toLocaleDateString('ar-EG')}</div></div>
+        </div>
+        <div style="margin-bottom:10px;"><strong>الطرف:</strong> ${inv.partyName}</div>
+        <table style="width:100%;border-collapse:collapse;text-align:center;">
+          <thead><tr style="background:#f3f4f6;"><th style="border:1px solid #ddd;padding:6px;">#</th><th style="border:1px solid #ddd;padding:6px;">الصنف</th><th style="border:1px solid #ddd;padding:6px;">الكمية</th><th style="border:1px solid #ddd;padding:6px;">السعر</th><th style="border:1px solid #ddd;padding:6px;">الإجمالي</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="margin-top:15px;text-align:left;font-size:15px;">
+          <div>الإجمالي الفرعي: <strong>${Number(inv.subTotal).toFixed(2)} ${companySettings.currency}</strong></div>
+          <div>الخصم: <strong>${Number(inv.discountAmount).toFixed(2)} ${companySettings.currency}</strong></div>
+          <div>الضريبة: <strong>${Number(inv.taxAmount).toFixed(2)} ${companySettings.currency}</strong></div>
+          <div style="font-size:18px;color:#2563eb;">الصافي النهائي: <strong>${Number(inv.totalAmount).toFixed(2)} ${companySettings.currency}</strong></div>
+        </div>
+        <hr/><div style="text-align:center;color:#555;">${companySettings.invoiceFooter || ''}</div>
+      </div>`);
+  },
+  printThermalReceipt(inv) {
+    const items = (inv.items || []).map(i => `<div style="display:flex;justify-content:space-between;border-bottom:1px dashed #ccc;padding:3px 0;"><span>${i.productName} × ${i.quantity}</span><span>${(i.quantity * i.unitPrice).toFixed(2)}</span></div>`).join('');
+    this.triggerPrint(`
+      <div class="thermal-80mm">
+        <div style="text-align:center;border-bottom:1px solid #000;padding-bottom:6px;margin-bottom:6px;">
+          <strong style="font-size:16px;">${companySettings.companyName}</strong><br/>
+          <span>${inv.invoiceNumber}</span><br/><span>${new Date(inv.invoiceDate).toLocaleString('ar-EG')}</span>
+        </div>
+        ${items}
+        <div style="margin-top:8px;font-weight:bold;display:flex;justify-content:space-between;font-size:14px;">
+          <span>الإجمالي:</span><span>${Number(inv.totalAmount).toFixed(2)} ${companySettings.currency}</span>
+        </div>
+        <div style="text-align:center;margin-top:10px;border-top:1px solid #000;padding-top:5px;">${companySettings.invoiceFooter || ''}</div>
+      </div>`);
+  },
+  printVoucher(v) {
+    this.triggerPrint(`
+      <div class="a4-sheet" style="border:2px solid #1e3a8a;padding:20px;">
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid #ccc;padding-bottom:10px;">
+          <h2>${companySettings.companyName}</h2>
+          <div><h3>${v.transactionType === 'Receipt' ? 'سند قبض' : 'سند صرف'}</h3><div>رقم: <strong>${v.voucherNumber}</strong></div></div>
+        </div>
+        <div style="margin:20px 0;font-size:15px;line-height:2;">
+          <div><strong>المبلغ:</strong> ${Number(v.amount).toFixed(2)} ${companySettings.currency}</div>
+          <div><strong>الطرف:</strong> ${v.partyName || 'عام'}</div>
+          <div><strong>البيان:</strong> ${v.notes || '-'}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:40px;text-align:center;">
+          <div>المستلم<br/>..........</div><div>أمين الخزينة<br/>..........</div><div>الاعتماد<br/>..........</div>
+        </div>
+      </div>`);
+  },
+  printAccountStatement(partyName, opening, movements) {
+    let bal = Number(opening || 0);
+    const rows = movements.map(m => {
+      bal += (Number(m.debit || 0) - Number(m.credit || 0));
+      return `<tr><td style="border:1px solid #ddd;padding:6px;">${new Date(m.date).toLocaleDateString('ar-EG')}</td><td style="border:1px solid #ddd;padding:6px;">${m.reference}</td><td style="border:1px solid #ddd;padding:6px;">${m.description}</td><td style="border:1px solid #ddd;padding:6px;">${Number(m.debit).toFixed(2)}</td><td style="border:1px solid #ddd;padding:6px;">${Number(m.credit).toFixed(2)}</td><td style="border:1px solid #ddd;padding:6px;font-weight:bold;">${bal.toFixed(2)}</td></tr>`;
+    }).join('');
+    this.triggerPrint(`
+      <div class="a4-sheet">
+        <h2 style="text-align:center;color:#2563eb;">${companySettings.companyName} - كشف حساب</h2>
+        <div style="margin-bottom:10px;"><strong>الحساب:</strong> ${partyName} | <strong>الرصيد الافتتاحي:</strong> ${Number(opening).toFixed(2)}</div>
+        <table style="width:100%;border-collapse:collapse;text-align:center;">
+          <thead><tr style="background:#f3f4f6;"><th style="border:1px solid #ddd;padding:6px;">التاريخ</th><th style="border:1px solid #ddd;padding:6px;">المرجع</th><th style="border:1px solid #ddd;padding:6px;">البيان</th><th style="border:1px solid #ddd;padding:6px;">مدين</th><th style="border:1px solid #ddd;padding:6px;">دائن</th><th style="border:1px solid #ddd;padding:6px;">الرصيد</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="margin-top:15px;font-size:16px;text-align:left;"><strong>الرصيد الختامي: ${bal.toFixed(2)} ${companySettings.currency}</strong></div>
+      </div>`);
+  },
+  printStockTransfer(t) {
+    const rows = (t.items || []).map((i, idx) => `<tr><td style="border:1px solid #ddd;padding:6px;">${idx + 1}</td><td style="border:1px solid #ddd;padding:6px;">${i.barcode || '-'}</td><td style="border:1px solid #ddd;padding:6px;">${i.productName}</td><td style="border:1px solid #ddd;padding:6px;">${i.quantity}</td></tr>`).join('');
+    this.triggerPrint(`
+      <div class="a4-sheet">
+        <h2 style="text-align:center;">${companySettings.companyName} - إذن تحويل مخزني (${t.transferNumber})</h2>
+        <div style="margin:10px 0;"><strong>من:</strong> ${t.fromWarehouse?.name || '-'} &nbsp; ---> &nbsp; <strong>إلى:</strong> ${t.toWarehouse?.name || '-'}</div>
+        <table style="width:100%;border-collapse:collapse;text-align:center;">
+          <thead><tr style="background:#f3f4f6;"><th style="border:1px solid #ddd;padding:6px;">#</th><th style="border:1px solid #ddd;padding:6px;">الباركود</th><th style="border:1px solid #ddd;padding:6px;">الصنف</th><th style="border:1px solid #ddd;padding:6px;">الكمية</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`);
+  },
+  printInventoryReport(products) {
+    const rows = products.map((p, idx) => `<tr><td style="border:1px solid #ddd;padding:6px;">${idx + 1}</td><td style="border:1px solid #ddd;padding:6px;">${p.barcode || '-'}</td><td style="border:1px solid #ddd;padding:6px;">${p.name}</td><td style="border:1px solid #ddd;padding:6px;">${p.stockQuantity}</td><td style="border:1px solid #ddd;padding:6px;">${Number(p.unitPrice).toFixed(2)}</td></tr>`).join('');
+    this.triggerPrint(`
+      <div class="a4-sheet">
+        <h2 style="text-align:center;">${companySettings.companyName} - تقرير جرد المخزون</h2>
+        <table style="width:100%;border-collapse:collapse;text-align:center;">
+          <thead><tr style="background:#f3f4f6;"><th style="border:1px solid #ddd;padding:6px;">#</th><th style="border:1px solid #ddd;padding:6px;">الباركود</th><th style="border:1px solid #ddd;padding:6px;">الصنف</th><th style="border:1px solid #ddd;padding:6px;">الرصيد</th><th style="border:1px solid #ddd;padding:6px;">سعر البيع</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`);
+  },
+  printBarcodeLabels(prod, count) {
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      html += `<div class="barcode-label"><strong style="font-size:10px;">${companySettings.companyName}</strong><div style="font-size:11px;">${prod.name}</div><div style="font-family:monospace;letter-spacing:2px;border-top:1px solid #000;border-bottom:1px solid #000;">||| ${prod.barcode} |||</div><strong style="font-size:12px;">${Number(prod.unitPrice).toFixed(2)} ${companySettings.currency}</strong></div>`;
+    }
+    this.triggerPrint(`<div>${html}</div>`);
+  }
+};
+
+if (currentUser) initApp();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="tkCleanFix">
+  body { background: #eef2f7 !important; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif !important; color: #0f172a; }
+  .sidebar { background: linear-gradient(180deg, #090d16 0%, #0f172a 65%, #172554 100%) !important; }
+  .sidebar .nav-link.active { background: linear-gradient(135deg, #2563eb, #1d4ed8) !important; font-weight: 700; }
+  .card { border-radius: 15px !important; border: 1px solid #e2e8f0 !important; box-shadow: 0 4px 18px rgba(15,23,42,.05) !important; }
+  .btn { border-radius: 10px !important; font-weight: 600; }
+  .form-control, .form-select { border-radius: 10px !important; }
+
+  #tkBellFixed {
+    position: fixed; top: 14px; left: 18px; width: 42px; height: 42px;
+    border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+    cursor: pointer; z-index: 2000; box-shadow: 0 4px 14px rgba(15,23,42,.1);
+  }
+  #tkBellFixed:hover { background: #eff6ff; color: #1d4ed8; }
+  #tkBellCount {
+    position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px;
+    border-radius: 999px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700;
+    display: none; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid #fff;
+  }
+  #tkPopList {
+    position: fixed; top: 64px; left: 18px; width: 340px; max-width: calc(100vw - 36px);
+    max-height: 340px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1;
+    border-radius: 14px; box-shadow: 0 16px 36px rgba(15,23,42,.18); display: none; z-index: 2000;
+  }
+  #tkPopList.open { display: block; }
+  .tk-row { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; }
+  .tk-row.unread { background: #eff6ff; }
+
+  #tkToastZone {
+    position: fixed; bottom: 18px; left: 18px; width: 340px; max-width: calc(100vw - 36px);
+    display: flex; flex-direction: column; gap: 10px; z-index: 3000; pointer-events: none;
+  }
+  .tk-toast-box {
+    pointer-events: auto; background: #0f172a; color: #fff; border-radius: 12px;
+    padding: 11px 14px 8px; border-right: 4px solid #2563eb; box-shadow: 0 12px 28px rgba(15,23,42,.25);
+  }
+  .tk-toast-prog { height: 3px; background: rgba(255,255,255,.2); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .tk-toast-fill { height: 100%; width: 100%; background: #60a5fa; animation: tk5s 5s linear forwards; }
+  @keyframes tk5s { from { width: 100%; } to { width: 0%; } }
+</style>
+<button type="button" id="tkBellFixed" title="الإشعارات">
+  <i class="bi bi-bell"></i>
+  <span id="tkBellCount">0</span>
+</button>
+<div id="tkPopList">
+  <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light">
+    <span class="fw-bold" style="font-size:13px;">Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±Ø§Øª</span>
+    <button type="button" id="tkClearAllBtn" class="btn btn-sm btn-link text-danger text-decoration-none p-0">مسح</button>
+  </div>
+  <div id="tkPopItems"></div>
+</div>
+<div id="tkToastZone"></div>
+
+<script id="tkCleanScript">
+(function () {
+  var lastId = 0, unread = 0, data = [], open = false;
+  var origFetch = window.fetch.bind(window);
+  var idleTimer = null;
+
+  function fmtTime(iso) {
+    try { return new Date(iso).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return "Ø§Ù„Ø¢Ù†"; }
+  }
+
+  function showToast5s(title, msg) {
+    var zone = document.getElementById("tkToastZone");
+    if (!zone) return;
+    var el = document.createElement("div");
+    el.className = "tk-toast-box";
+    el.innerHTML =
+      '<div class="d-flex justify-content-between align-items-start gap-2">' +
+        '<div>' +
+          '<div class="fw-bold" style="font-size:13.5px;">' + title + '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;">' + msg + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn-close btn-close-white" style="font-size:10px;"></button>' +
+      '</div>' +
+      '<div class="tk-toast-prog"><div class="tk-toast-fill"></div></div>';
+    el.querySelector(".btn-close").onclick = function () { el.remove(); };
+    zone.appendChild(el);
+    setTimeout(function () { el.remove(); }, 5000);
+  }
+
+  function paint() {
+    var box = document.getElementById("tkPopItems");
+    var badge = document.getElementById("tkBellCount");
+    if (!box || !badge) return;
+    if (unread > 0) { badge.style.display = "flex"; badge.textContent = unread > 99 ? "99+" : unread; }
+    else { badge.style.display = "none"; }
+
+    if (!data.length) {
+      box.innerHTML = '<div class="p-3 text-center text-muted small">لا توجد إشعارات</div>';
+      return;
+    }
+    box.innerHTML = data.map(function (n, i) {
+      return '<div class="tk-row ' + (i < unread ? "unread" : "") + '">' +
+        '<div class="d-flex justify-content-between"><span class="fw-bold" style="font-size:13px;">' + n.title + '</span><span class="text-muted" style="font-size:11px;">' + fmtTime(n.createdAt) + '</span></div>' +
+        '<div class="text-secondary" style="font-size:12px;">' + n.message + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  var btn = document.getElementById("tkBellFixed");
+  var pop = document.getElementById("tkPopList");
+  btn.addEventListener("click", function () {
+    open = !open;
+    pop.classList.toggle("open", open);
+    if (open) { unread = 0; paint(); }
+  });
+
+  document.getElementById("tkClearAllBtn").addEventListener("click", async function () {
+    await origFetch("/api/notifications", { method: "DELETE" });
+    data = []; unread = 0; paint();
+  });
+
+  window.fetch = async function (inp, init) {
+    var resp = await origFetch(inp, init);
+    try {
+      var url = typeof inp === "string" ? inp : (inp && inp.url) || "";
+      var m = ((init && init.method) || "GET").toUpperCase();
+      var low = url.toLowerCase();
+      var skip = low.indexOf("/api/notifications") !== -1 || low.indexOf("/api/auth/login") !== -1 || low.indexOf("/ai") !== -1 || low.indexOf("assistant") !== -1;
+      if (resp.ok && low.indexOf("/api/") !== -1 && !skip && (m === "POST" || m === "PUT" || m === "DELETE")) {
+        await origFetch("/api/notifications", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: "Ø­Ø±ÙƒØ© Ø¬Ø¯ÙŠØ¯Ø©", message: "ØªÙ… ØªÙ†ÙÙŠØ° Ø¹Ù…Ù„ÙŠØ© ÙÙŠ Ø§Ù„Ù†Ø¸Ø§Ù….", type: "info", actor: "" })
+        });
+        checkNotifs();
+      }
+    } catch (e) {}
+    return resp;
+  };
+
+  async function checkNotifs() {
+    try {
+      var r = await origFetch("/api/notifications");
+      if (!r.ok) return;
+      var d = await r.json();
+      if (!Array.isArray(d) || !d.length) return;
+      var top = d[0].id;
+      if (lastId === 0) { lastId = top; data = d; paint(); return; }
+      if (top > lastId) {
+        var fresh = d.filter(function (x) { return x.id > lastId; }).reverse();
+        lastId = top; data = d;
+        if (!open) unread += fresh.length;
+        paint();
+        fresh.forEach(function (n) { showToast5s(n.title, n.message); });
+      }
+    } catch (e) {}
+  }
+
+  function resetIdle() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      var lv = document.getElementById("loginView");
+      var logged = !lv || window.getComputedStyle(lv).display === "none" || lv.classList.contains("d-none");
+      if (!logged) return;
+      try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+      var outBtn = Array.from(document.querySelectorAll("button,a")).find(function (x) {
+        return (x.textContent || "").indexOf("ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬") !== -1;
+      });
+      if (outBtn) outBtn.click(); else window.location.reload();
+    }, 120000);
+  }
+
+  ["mousemove","mousedown","keydown","scroll","touchstart","click"].forEach(function (ev) {
+    window.addEventListener(ev, resetIdle, { passive: true });
+  });
+
+  window.addEventListener("DOMContentLoaded", function () {
+    resetIdle();
+    checkNotifs();
+    setInterval(checkNotifs, 4000);
+  });
+})();
+</script>
+<div class="modal fade" id="tkEditUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:14px;">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold">تعديل اسم المستخدم / الحساب</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="tkEditUserId" />
+        <div class="mb-3">
+          <label class="form-label fw-semibold">الاسم الكامل</label>
+          <input type="text" class="form-control" id="tkEditUserFullName" />
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">اسم المستخدم (عربي أو إنجليزي)</label>
+          <input type="text" class="form-control" id="tkEditUserEmail" required />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="tkSaveUserBtn">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  function addEditBtns() {
+    document.querySelectorAll("table tbody tr").forEach(function (tr) {
+      if (tr.querySelector(".tk-edit-user-btn")) return;
+      var passBtn = Array.from(tr.querySelectorAll("button")).find(function (b) {
+        return (b.textContent || "").indexOf("تغيير الباسورد") !== -1;
+      });
+      if (!passBtn) return;
+
+      var cells = tr.querySelectorAll("td");
+      var curName = cells[0] ? cells[0].textContent.trim() : "";
+      var curUser = cells[1] ? cells[1].textContent.trim() : "";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-sm btn-outline-primary tk-edit-user-btn ms-1";
+      btn.textContent = "تعديل اليوزر";
+
+      btn.addEventListener("click", async function () {
+        var uid = passBtn.getAttribute("data-id") || passBtn.getAttribute("data-userid") || tr.getAttribute("data-id") || "";
+        if (!uid) {
+          try {
+            var r = await fetch("/api/auth/users");
+            if (r.ok) {
+              var users = await r.json();
+              var found = Array.isArray(users) ? users.find(function (u) {
+                return (u.email || "").toLowerCase() === curUser.toLowerCase() || (u.fullName || "").trim() === curName;
+              }) : null;
+              if (found) uid = found.id;
+            }
+          } catch (e) {}
+        }
+        document.getElementById("tkEditUserId").value = uid;
+        document.getElementById("tkEditUserFullName").value = curName;
+        document.getElementById("tkEditUserEmail").value = curUser;
+        if (window.bootstrap && bootstrap.Modal) {
+          bootstrap.Modal.getOrCreateInstance(document.getElementById("tkEditUserModal")).show();
+        }
+      });
+
+      passBtn.parentElement.appendChild(btn);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    addEditBtns();
+    new MutationObserver(addEditBtns).observe(document.body, { childList: true, subtree: true });
+
+    var saveBtn = document.getElementById("tkSaveUserBtn");
+    if (saveBtn) {
+      saveBtn.addEventListener("click", async function () {
+        var id = document.getElementById("tkEditUserId").value;
+        var fullName = document.getElementById("tkEditUserFullName").value;
+        var email = document.getElementById("tkEditUserEmail").value;
+        if (!email.trim()) return;
+
+        var res = await fetch("/api/auth/update-user", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: id, fullName: fullName, email: email })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) { alert(data.message || "تعذر التحديث"); return; }
+        alert("تم تحديث اسم المستخدم بنجاح");
+        window.location.reload();
+      });
+    }
+  });
+})();
+</script>
+<div class="modal fade" id="tkEditUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:14px;">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold">تعديل اسم المستخدم / الحساب</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="tkEditUserId" />
+        <div class="mb-3">
+          <label class="form-label fw-semibold">الاسم الكامل</label>
+          <input type="text" class="form-control" id="tkEditUserFullName" />
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">اسم المستخدم (عربي أو إنجليزي)</label>
+          <input type="text" class="form-control" id="tkEditUserEmail" required />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="tkSaveUserBtn">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="tkFilteredNotifsAndHideLog">
+(function () {
+  var origFetch = window.fetch.bind(window);
+  var lastId = 0, unread = 0, items = [], isOpen = false;
+
+  // 1) إخفاء جدول/كارت "آخر الحركات في النظام" من لوحة المؤشرات
+  function hideSystemActivityLog() {
+    document.querySelectorAll("h1, h2, h3, h4, h5, h6, .card-title, div, span").forEach(function (el) {
+      if (el.children.length === 0 && (el.textContent || "").trim() === "آخر الحركات في النظام") {
+        var box = el.closest(".card") || el.parentElement;
+        if (box) box.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  // 2) معرفة صلاحيات المستخدم الحالي
+  function getCurrentUserPermissions() {
+    try {
+      var raw = localStorage.getItem("user") || localStorage.getItem("currentUser") || sessionStorage.getItem("user") || "";
+      if (!raw) return { isAdmin: true, allowed: null };
+      var u = JSON.parse(raw);
+      var role = ((u && (u.role || u.Role)) || "").toLowerCase();
+      if (role === "admin") return { isAdmin: true, allowed: null };
+
+      var mods = (u && (u.allowedModules || u.AllowedModules)) || "";
+      if (!mods) return { isAdmin: false, allowed: [] };
+      if (Array.isArray(mods)) return { isAdmin: false, allowed: mods.map(function (x) { return String(x).toLowerCase(); }) };
+      return {
+        isAdmin: false,
+        allowed: String(mods).split(",").map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean)
+      };
+    } catch (e) {
+      return { isAdmin: true, allowed: null };
+    }
+  }
+
+  // 3) تصنيف الحركة: نسمح فقط بالسندات (قبض/صرف)، الفواتير، المخزون، الخزينة، العملاء/الموردين
+  function classifyBusinessAction(url, method, bodyText) {
+    var u = (url || "").toLowerCase();
+    var m = (method || "GET").toUpperCase();
+    var b = (bodyText || "").toLowerCase();
+
+    if (m !== "POST" && m !== "PUT" && m !== "DELETE") return null;
+    if (u.indexOf("/api/notifications") !== -1 || u.indexOf("/api/auth") !== -1 || u.indexOf("/ai") !== -1 || u.indexOf("assistant") !== -1) {
+      return null;
+    }
+
+    // سندات قبض / صرف
+    if (u.indexOf("voucher") !== -1 || u.indexOf("receipt") !== -1 || u.indexOf("payment") !== -1 || u.indexOf("سند") !== -1 || b.indexOf("receipt") !== -1 || b.indexOf("payment") !== -1) {
+      return { moduleKey: "treasury", title: "سند مالي جديد", message: "تم تسجيل سند قبض/صرف في النظام." };
+    }
+    // فواتير / مبيعات / مشتريات
+    if (u.indexOf("invoice") !== -1 || u.indexOf("sale") !== -1 || u.indexOf("purchase") !== -1 || u.indexOf("bill") !== -1 || u.indexOf("order") !== -1) {
+      return { moduleKey: "sales", title: "حركة فاتورة", message: "تم حفظ أو تحديث فاتورة في النظام." };
+    }
+    // مخزون / أصناف
+    if (u.indexOf("inventory") !== -1 || u.indexOf("item") !== -1 || u.indexOf("product") !== -1 || u.indexOf("stock") !== -1) {
+      return { moduleKey: "inventory", title: "حركة مخزون", message: "تم تحديث بيانات صنف أو مخزون." };
+    }
+    // خزينة
+    if (u.indexOf("treasury") !== -1 || u.indexOf("cash") !== -1 || u.indexOf("safe") !== -1) {
+      return { moduleKey: "treasury", title: "حركة خزينة", message: "تم تسجيل حركة على الخزينة." };
+    }
+    // عملاء / موردون
+    if (u.indexOf("party") !== -1 || u.indexOf("customer") !== -1 || u.indexOf("supplier") !== -1 || u.indexOf("vendor") !== -1) {
+      return { moduleKey: "parties", title: "عملاء وموردون", message: "تم تحديث بيانات عميل أو مورد." };
+    }
+
+    return null;
+  }
+
+  function canUserSeeModule(moduleKey) {
+    if (!moduleKey) return false;
+    var perms = getCurrentUserPermissions();
+    if (perms.isAdmin) return true;
+    if (!perms.allowed || !perms.allowed.length) return false;
+
+    var aliases = {
+      treasury: ["treasury", "vouchers", "cash", "الخزينة", "السندات", "الخزينة والسندات"],
+      sales: ["sales", "invoices", "purchases", "المبيعات", "المشتريات", "الفواتير", "المبيعات والباركود", "المشتريات والتوريد"],
+      inventory: ["inventory", "items", "stock", "المخازن", "المخزون", "المخازن والأسعار"],
+      parties: ["parties", "customers", "suppliers", "العملاء", "الموردون", "العملاء والموردون"]
+    };
+    var keys = aliases[moduleKey] || [moduleKey];
+    return perms.allowed.some(function (allowedItem) {
+      return keys.some(function (k) { return allowedItem.indexOf(k.toLowerCase()) !== -1; });
+    });
+  }
+
+  function showToast5s(title, msg) {
+    var zone = document.getElementById("tkToastZone");
+    if (!zone) return;
+    var el = document.createElement("div");
+    el.className = "tk-toast-box";
+    el.innerHTML =
+      '<div class="d-flex justify-content-between align-items-start gap-2">' +
+        '<div>' +
+          '<div class="fw-bold" style="font-size:13.5px;">' + title + '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;">' + msg + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn-close btn-close-white" style="font-size:10px;"></button>' +
+      '</div>' +
+      '<div class="tk-toast-prog"><div class="tk-toast-fill"></div></div>';
+    el.querySelector(".btn-close").onclick = function () { el.remove(); };
+    zone.appendChild(el);
+    setTimeout(function () { el.remove(); }, 5000);
+  }
+
+  function paintList() {
+    var box = document.getElementById("tkPopItems");
+    var badge = document.getElementById("tkBellCount");
+    if (!box || !badge) return;
+
+    var visibleItems = items.filter(function (n) {
+      var mod = n.moduleKey || n.actor || "";
+      return mod ? canUserSeeModule(mod) : true;
+    });
+
+    if (unread > 0) {
+      badge.style.display = "flex";
+      badge.textContent = unread > 99 ? "99+" : unread;
+    } else {
+      badge.style.display = "none";
+    }
+
+    if (!visibleItems.length) {
+      box.innerHTML = '<div class="p-3 text-center text-muted small">لا توجد إشعارات</div>';
+      return;
+    }
+
+    box.innerHTML = visibleItems.map(function (n, idx) {
+      return '<div class="tk-row ' + (idx < unread ? "unread" : "") + '">' +
+        '<div class="d-flex justify-content-between"><span class="fw-bold" style="font-size:13px;">' + n.title + '</span><span class="text-muted" style="font-size:11px;">الآن</span></div>' +
+        '<div class="text-secondary" style="font-size:12px;">' + n.message + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  window.fetch = async function (inp, init) {
+    var resp = await origFetch(inp, init);
+    try {
+      var url = typeof inp === "string" ? inp : (inp && inp.url) || "";
+      var method = ((init && init.method) || "GET").toUpperCase();
+      var bodyStr = (init && typeof init.body === "string") ? init.body : "";
+      var info = classifyBusinessAction(url, method, bodyStr);
+
+      if (resp.ok && info) {
+        await origFetch("/api/notifications", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: info.title,
+            message: info.message,
+            type: "info",
+            actor: info.moduleKey
+          })
+        });
+        pollFiltered();
+      }
+    } catch (e) {}
+    return resp;
+  };
+
+  async function pollFiltered() {
+    try {
+      var r = await origFetch("/api/notifications");
+      if (!r.ok) return;
+      var d = await r.json();
+      if (!Array.isArray(d)) return;
+
+      var allowedOnly = d.filter(function (n) {
+        var mod = n.actor || "";
+        // استبعاد إشعارات AI أو المستخدمين
+        if (mod === "ai" || mod === "users" || mod === "auth") return false;
+        return mod ? canUserSeeModule(mod) : true;
+      });
+
+      if (!allowedOnly.length) {
+        items = [];
+        paintList();
+        return;
+      }
+
+      var top = allowedOnly[0].id;
+      if (lastId === 0) {
+        lastId = top;
+        items = allowedOnly;
+        paintList();
+        return;
+      }
+
+      if (top > lastId) {
+        var fresh = allowedOnly.filter(function (x) { return x.id > lastId; }).reverse();
+        lastId = top;
+        items = allowedOnly;
+        if (!isOpen) unread += fresh.length;
+        paintList();
+        fresh.forEach(function (n) { showToast5s(n.title, n.message); });
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    hideSystemActivityLog();
+    new MutationObserver(hideSystemActivityLog).observe(document.body, { childList: true, subtree: true });
+
+    var btn = document.getElementById("tkBellFixed");
+    var pop = document.getElementById("tkPopList");
+    if (btn && pop) {
+      btn.addEventListener("click", function () {
+        isOpen = !isOpen;
+        pop.classList.toggle("open", isOpen);
+        if (isOpen) { unread = 0; paintList(); }
+      });
+    }
+
+    pollFiltered();
+    setInterval(pollFiltered, 4000);
+  });
+})();
+</script>
+<style id="tkCenterWatermarkStyle">
+  #tkCenterBrandWatermark {
+    position: fixed;
+    top: 58%;
+    left: 42%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  #tkCenterBrandWatermark .tk-wm-icon {
+    width: 74px;
+    height: 74px;
+    border-radius: 20px;
+    border: 2px solid rgba(15, 23, 42, 0.14);
+    background: rgba(238, 242, 247, 0.85);
+    color: rgba(15, 23, 42, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 800;
+  }
+  #tkCenterBrandWatermark .tk-wm-title {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: rgba(15, 23, 42, 0.20);
+  }
+  #tkCenterBrandWatermark .tk-wm-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(15, 23, 42, 0.16);
+  }
+  /* إظهار العلامة في لوحة المؤشرات العامة فقط وإخفاؤها في باقي الصفحات وشاشة الدخول */
+  body:has(#loginView:not(.d-none)) #tkCenterBrandWatermark,
+  body:not(:has(.sidebar .nav-link[data-module="dashboard"].active)) #tkCenterBrandWatermark {
+    display: none !important;
+  }
+</style>
+
+<div id="tkCenterBrandWatermark" aria-hidden="true">
+  <div class="tk-wm-icon">
+    <i class="bi bi-layers-half"></i>
+  </div>
+  <div class="tk-wm-title">TakweenOS</div>
+  <div class="tk-wm-sub">نظام إدارة المؤسسات المتكامل</div>
+</div>
+<style id="tkMonochromeStatsStyle">
+  .card .text-primary,
+  .card .text-success,
+  .card .text-danger,
+  .card .text-warning,
+  .card .text-info,
+  .card [class*="text-"] {
+    color: #0f172a !important;
+  }
+  .card h1, .card h2, .card h3, .card h4, .card h5, .card h6,
+  .card .fw-bold, .card .fw-bolder, .card .display-6 {
+    color: #0f172a !important;
+  }
+</style>
+
+<script id="tkForceBlackNumbers">
+(function () {
+  function makeStatsBlack() {
+    document.querySelectorAll(".card").forEach(function (card) {
+      card.querySelectorAll("*").forEach(function (el) {
+        if (el.children.length === 0) {
+          var txt = (el.textContent || "").trim();
+          if (txt && (txt.indexOf("EGP") !== -1 || /^\d/.test(txt) || txt.indexOf("/") !== -1)) {
+            el.style.setProperty("color", "#0f172a", "important");
+          }
+        }
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    makeStatsBlack();
+    new MutationObserver(makeStatsBlack).observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+<div class="modal fade" id="tkAddWarehouseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:14px;">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold">إضافة مخزن جديد</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">اسم المخزن *</label>
+          <input type="text" class="form-control" id="tkWhName" placeholder="مثال: المخزن الرئيسي" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">الموقع / الفرع (اختياري)</label>
+          <input type="text" class="form-control" id="tkWhLocation" placeholder="مثال: الفرع الرئيسي" />
+        </div>
+        <div id="tkWhSavedList" class="mt-3"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+        <button type="button" class="btn btn-primary" id="tkSaveWhBtn">حفظ المخزن</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="tkWarehouseMenuScript">
+(function () {
+  var KEY = "tk_warehouses_list";
+
+  function getWhList() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+
+  function renderWhList() {
+    var box = document.getElementById("tkWhSavedList");
+    if (!box) return;
+    var list = getWhList();
+    if (!list.length) {
+      box.innerHTML = '<div class="text-muted small">لا توجد مخازن مضافة بعد.</div>';
+      return;
+    }
+    box.innerHTML =
+      '<div class="fw-semibold small mb-1">المخازن المسجلة:</div>' +
+      '<ul class="list-group list-group-flush small">' +
+      list.map(function (w) {
+        return '<li class="list-group-item px-0 py-1 d-flex justify-content-between">' +
+          '<span><strong>' + w.name + '</strong>' + (w.location ? ' — <span class="text-muted">' + w.location + '</span>' : '') + '</span>' +
+          '</li>';
+      }).join("") +
+      '</ul>';
+  }
+
+  function openWhModal() {
+    renderWhList();
+    var el = document.getElementById("tkAddWarehouseModal");
+    if (!el) return;
+    if (window.bootstrap && typeof window.bootstrap.Modal === "function") {
+      try { window.bootstrap.Modal.getOrCreateInstance(el).show(); return; } catch (e) {}
+    }
+    el.style.setProperty("display", "block", "important");
+    el.style.setProperty("opacity", "1", "important");
+    el.style.setProperty("z-index", "99999", "important");
+    el.style.setProperty("background", "rgba(15,23,42,0.55)", "important");
+    el.classList.add("show");
+  }
+
+  function closeWhModal() {
+    var el = document.getElementById("tkAddWarehouseModal");
+    if (!el) return;
+    if (window.bootstrap && typeof window.bootstrap.Modal === "function") {
+      try { var inst = window.bootstrap.Modal.getInstance(el); if (inst) inst.hide(); } catch (e) {}
+    }
+    el.style.setProperty("display", "none", "important");
+    el.classList.remove("show");
+  }
+
+  function injectWarehouseLink() {
+    if (document.getElementById("tkAddWarehouseNavItem")) return;
+    var items = Array.from(document.querySelectorAll("a, button, li, div, span"));
+    var target = items.find(function (el) {
+      return el.children.length === 0 && (el.textContent || "").trim() === "قائمة الأصناف والأسعار";
+    });
+    if (!target) return;
+
+    var row = target.closest("li") || target.parentElement;
+    if (!row || !row.parentElement) return;
+
+    var newItem = row.cloneNode(true);
+    newItem.id = "tkAddWarehouseNavItem";
+    var clickable = newItem.querySelector("a, button") || newItem;
+    clickable.textContent = "+ إضافة مخزن";
+    clickable.classList.remove("active");
+    clickable.style.cursor = "pointer";
+    clickable.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openWhModal();
+    });
+
+    row.parentElement.appendChild(newItem);
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.id === "tkSaveWhBtn") {
+      var nameInput = document.getElementById("tkWhName");
+      var locInput = document.getElementById("tkWhLocation");
+      var name = (nameInput && nameInput.value || "").trim();
+      var loc = (locInput && locInput.value || "").trim();
+      if (!name) { alert("من فضلك اكتب اسم المخزن"); return; }
+
+      var list = getWhList();
+      list.push({ name: name, location: loc });
+      localStorage.setItem(KEY, JSON.stringify(list));
+
+      nameInput.value = "";
+      locInput.value = "";
+      renderWhList();
+      alert("تم إضافة المخزن بنجاح");
+    }
+
+    if (e.target && e.target.closest("#tkAddWarehouseModal [data-bs-dismiss='modal'], #tkAddWarehouseModal .btn-close, #tkAddWarehouseModal .btn-secondary")) {
+      closeWhModal();
+    }
+  });
+
+  setInterval(injectWarehouseLink, 600);
+})();
+</script>
+<script id="tkSyncWarehousesToSelects">
+(function () {
+  var KEY = "tk_warehouses_list";
+
+  function getSavedWarehouses() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function syncWarehouseDropdowns() {
+    var saved = getSavedWarehouses();
+    if (!saved.length) return;
+
+    document.querySelectorAll("select").forEach(function (sel) {
+      var hasWhOption = Array.from(sel.options).some(function (opt) {
+        return (opt.textContent || "").indexOf("مخزن") !== -1;
+      });
+      var nearWhLabel = false;
+      var parent = sel.parentElement;
+      if (parent && (parent.textContent || "").indexOf("المخزن") !== -1) nearWhLabel = true;
+
+      if (!hasWhOption && !nearWhLabel) return;
+
+      saved.forEach(function (w) {
+        var name = (w && w.name || "").trim();
+        if (!name) return;
+        var exists = Array.from(sel.options).some(function (opt) {
+          return (opt.textContent || "").trim() === name || (opt.value || "").trim() === name;
+        });
+        if (!exists) {
+          var opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        }
+      });
+    });
+  }
+
+  setInterval(syncWarehouseDropdowns, 500);
+})();
+</script>
+
+<style id="tkExecutiveLoginStyle">
+  #loginView {
+    background:
+      radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.14), transparent 42%),
+      radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.12), transparent 45%),
+      linear-gradient(135deg, #f8fafc 0%, #eef4ff 52%, #f1f5f9 100%) !important;
+    padding: 24px;
+  }
+  #loginView .card {
+    width: 100% !important;
+    max-width: 430px !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(37, 99, 235, 0.14) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px);
+    box-shadow:
+      0 24px 60px rgba(15, 23, 42, 0.12),
+      0 4px 16px rgba(37, 99, 235, 0.08) !important;
+    padding: 2.25rem 2rem !important;
+    position: relative;
+    overflow: hidden;
+  }
+  #loginView .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #1d4ed8, #2563eb, #38bdf8);
+  }
+  #loginView svg rect[fill="#2563EB"] {
+    fill: #2563EB !important;
+  }
+  #loginView svg circle[fill="#60A5FA"] {
+    fill: #60A5FA !important;
+  }
+  #loginView .tk-brand-badge {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border: 1px solid rgba(37, 99, 235, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.16);
+  }
+  #loginView h3 {
+    color: #0f172a;
+    font-weight: 800 !important;
+    letter-spacing: -0.3px;
+  }
+  #loginView .tk-brand-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  #loginView .form-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  #loginView .form-control {
+    height: 46px;
+    border-radius: 12px !important;
+    border: 1.5px solid #cbd5e1;
+    background-color: #f8fafc;
+    font-size: 14px;
+    padding: 0 14px;
+    transition: all 0.2s ease;
+  }
+  #loginView .form-control:focus {
+    background-color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14) !important;
+  }
+  #loginView .btn-primary {
+    height: 48px;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: none !important;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+  #loginView .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(29, 78, 216, 0.34);
+  }
+  #loginView .btn-primary:active {
+    transform: translateY(0);
+  }
+</style>
+<script id="tkLoginBrandEnhance">
+(function () {
+  document.addEventListener("DOMContentLoaded", function () {
+    var loginView = document.getElementById("loginView");
+    if (!loginView) return;
+    var svg = loginView.querySelector("svg");
+    if (svg && !svg.parentElement.classList.contains("tk-brand-badge")) {
+      var wrap = document.createElement("div");
+      wrap.className = "tk-brand-badge";
+      svg.setAttribute("width", "40");
+      svg.setAttribute("height", "40");
+      svg.parentElement.insertBefore(wrap, svg);
+      wrap.appendChild(svg);
+    }
+    var sub = loginView.querySelector("small.text-muted");
+    if (sub) {
+      sub.classList.remove("text-muted");
+      sub.classList.add("tk-brand-sub");
+      sub.innerHTML = '<i class="bi bi-shield-check"></i> نظام إدارة المؤسسات المتكامل — تكوين';
+    }
+  });
+})();
+</script>
+
+<script id="tkDashboardWatermarkOnly">
+(function () {
+  function syncWatermark() {
+    var wm = document.getElementById("tkCenterBrandWatermark");
+    if (!wm) return;
+    var loginVisible = document.getElementById("loginView") && !document.getElementById("loginView").classList.contains("d-none");
+    var dashActive = document.querySelector('.sidebar .nav-link[data-module="dashboard"].active');
+    var heading = document.querySelector("#mainContent h4");
+    var isDashboard = !loginVisible && (!!dashActive || (heading && heading.textContent.trim() === "لوحة المؤشرات العامة"));
+    wm.style.setProperty("display", isDashboard ? "flex" : "none", "important");
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    syncWatermark();
+    new MutationObserver(syncWatermark).observe(document.body, { childList: true, subtree: true, attributes: true });
+  });
+  setInterval(syncWatermark, 300);
+})();
+</script>
+
+</body>
+</html>
+
